@@ -1,7 +1,3 @@
-# Sakeenah: Modern Islamic Wedding Invitation
-
-![Preview](public/preview.png)
-
 A modern, interactive wedding invitation website built with Vite (React), Tailwind CSS, and Framer Motion. Created by [@mrofisr](https://github.com/mrofisr).
 
 ## Features
@@ -116,10 +112,4 @@ This project is licensed under the [Apache License 2.0](https://opensource.org/l
 ## Contributing & Support
 
 Contributions and issue reports are welcome. If this project helped you, give it a ⭐️!
-
-## Contact
-
-- GitHub: [@mrofisr](https://github.com/mrofisr)
-- Instagram: [@mrofisr](https://instagram.com/mrofisr)
-
 May Allah guide us all.
