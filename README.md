@@ -1,4 +1,4 @@
-A modern, interactive wedding invitation website built with Vite (React), Tailwind CSS, and Framer Motion. Created by [@mrofisr](https://github.com/mrofisr).
+A modern, interactive wedding invitation website built with Vite (React), Tailwind CSS, and 
 
 ## Features
 
@@ -23,7 +23,7 @@ A modern, interactive wedding invitation website built with Vite (React), Tailwi
 1. Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/mrofisr/wedding-invitation.git
+git clone https://github.com/javer-im/wedding-card.git
 cd wedding-invitation
 bun install
 ```
@@ -103,11 +103,6 @@ export default config;
 
 ```
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/import/git?s=https://github.com/mrofisr/islamic-wedding-invitation)
-
-## License
-
-This project is licensed under the [Apache License 2.0](https://opensource.org/licenses/Apache-2.0). You can use, modify, and distribute it as long as you include the original copyright notice and license.
 
 ## Contributing & Support
 
