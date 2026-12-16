@@ -11,7 +11,8 @@ import {
   Apple,
   Calendar as CalendarIcon
 } from 'lucide-react';
-import { formatEventDate } from '@/lib/formatEventDate';
+import { formatEventDate, formatEventTime } from '@/lib/formatEventDate';
+import { useLanguage } from '@/components/LanguageContext';
 
 const Modal = ({ isOpen, onClose, children }) => {
   return (
@@ -76,7 +77,7 @@ const CalendarButton = ({ icon: Icon, label, onClick, className = "" }) => (
  *   title: 'Wedding Ceremony - Reception',
  *   description: 'Join us to celebrate the wedding ceremony and reception.',
  *   location: 'Sunset Gardens',
- *   timeZone: 'Asia/Jakarta'
+ *   timeZone: 'Asia/Karachi'
  * };
  *
  * <SingleEventCard eventData={eventData} />
@@ -85,21 +86,24 @@ const CalendarButton = ({ icon: Icon, label, onClick, className = "" }) => (
  */
 const SingleEventCard = ({ eventData }) => {
   const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const { isUrdu, t } = useLanguage();
+  const locale = isUrdu ? 'ur-PK' : 'en-US';
+  const toEventDate = (time) => new Date(`${eventData.date}T${time}:00+05:00`);
 
   const googleCalendarLink = () => {
-    const startDate = new Date(`${eventData.date}T${eventData.startTime}:00`);
-    const endDate = new Date(`${eventData.date}T${eventData.endTime}:00`);
+    const startDate = toEventDate(eventData.startTime);
+    const endDate = toEventDate(eventData.endTime);
 
     const formatDate = (date) => {
       return date.toISOString().replace(/-|:|\.\d+/g, '');
     };
 
-    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventData.title)}&dates=${formatDate(startDate)}/${formatDate(endDate)}&details=${encodeURIComponent(eventData.description)}&location=${encodeURIComponent(eventData.location)}&ctz=${eventData.timeZone}`;
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(eventData.title)}&dates=${formatDate(startDate)}/${formatDate(endDate)}&details=${encodeURIComponent(eventData.description || '')}&location=${encodeURIComponent(eventData.location)}&ctz=${eventData.timeZone || 'Asia/Karachi'}`;
   };
 
   const generateICSContent = () => {
-    const startDate = new Date(`${eventData.date}T${eventData.startTime}:00`);
-    const endDate = new Date(`${eventData.date}T${eventData.endTime}:00`);
+    const startDate = toEventDate(eventData.startTime);
+    const endDate = toEventDate(eventData.endTime);
 
     const formatICSDate = (date) => {
       return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
@@ -138,12 +142,15 @@ END:VCALENDAR`;
         transition={{ duration: 0.5 }}
       >
         <div className="flex justify-between items-center">
-          <h3 className="text-xl font-semibold text-gray-800">{eventData.title.split(' - ')[0]}</h3>
+          <h3 className={`text-xl font-semibold text-gray-800 ${isUrdu ? 'font-urdu' : ''}`}>
+            {eventData.title === 'Nikkah Ceremony' ? t('nikkahCeremony') : eventData.title.split(' - ')[0]}
+          </h3>
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="text-rose-500 hover:text-rose-600 transition-colors"
             onClick={() => setShowCalendarModal(true)}
+            aria-label={t('addToCalendar')}
           >
             <CalendarPlus className="w-5 h-5" />
           </motion.button>
@@ -151,15 +158,15 @@ END:VCALENDAR`;
         <div className="space-y-3 text-gray-600">
           <div className="flex items-center space-x-3">
             <Calendar className="w-5 h-5 text-rose-500" />
-            <span>{formatEventDate(eventData.date)}</span>
+            <span>{formatEventDate(eventData.date, 'full', locale)}</span>
           </div>
           <div className="flex items-center space-x-3">
             <Clock className="w-5 h-5 text-rose-500" />
-            <span>{eventData.startTime} - {eventData.endTime} WIB</span>
+            <span>{isUrdu ? t('eventTime') : `${formatEventTime(eventData.startTime)} – ${formatEventTime(eventData.endTime)} PKT`}</span>
           </div>
           <div className="flex items-center space-x-3">
             <MapPin className="w-5 h-5 text-rose-500" />
-            <span>{eventData.location}</span>
+            <span>{isUrdu ? t('restaurantLocation') : eventData.location}</span>
           </div>
         </div>
       </motion.div>
@@ -170,7 +177,7 @@ END:VCALENDAR`;
       >
         <div className="space-y-6 ">
           <div className="flex justify-between  items-center">
-            <h3 className="text-xl font-semibold text-gray-800">Add to Calendar</h3>
+            <h3 className={`text-xl font-semibold text-gray-800 ${isUrdu ? 'font-urdu' : ''}`}>{t('addToCalendar')}</h3>
             <motion.button
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}

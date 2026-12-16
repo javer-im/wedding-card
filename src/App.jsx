@@ -24,6 +24,7 @@ import { Helmet, HelmetProvider } from 'react-helmet-async';
 import config from '@/config/config';
 import { Routes, Route } from 'react-router-dom';
 import GenerateInvitation from '@/pages/GenerateInvitation';
+import { LanguageProvider, LanguageToggle } from '@/components/LanguageContext';
 
 /**
  * App component serves as the root of the application.
@@ -46,8 +47,10 @@ import GenerateInvitation from '@/pages/GenerateInvitation';
 function App() {
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
   return (
-    <HelmetProvider>
-      <Helmet>
+    <LanguageProvider>
+      <HelmetProvider>
+        <LanguageToggle />
+        <Helmet>
         {/* Primary Meta Tags */}
         <title>{config.data.title}</title>
         <meta name="title" content={config.data.title} />
@@ -72,23 +75,24 @@ function App() {
 
         {/* Additional Meta Tags */}
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#FDA4AF" /> {/* Rose-300 color */}
-      </Helmet>
-      <Routes>
-        <Route path="/" element={
-          <AnimatePresence mode='wait'>
-            {!isInvitationOpen ? (
-              <LandingPage onOpenInvitation={() => setIsInvitationOpen(true)} />
-            ) : (
-              <Layout>
-                <MainContent />
-              </Layout>
-            )}
-          </AnimatePresence>
-        } />
-        <Route path="/generate" element={<GenerateInvitation />} />
-      </Routes>
-    </HelmetProvider>
+          <meta name="theme-color" content="#687d4d" />
+        </Helmet>
+        <Routes>
+          <Route path="/" element={
+            <AnimatePresence mode='wait'>
+              {!isInvitationOpen ? (
+                <LandingPage onOpenInvitation={() => setIsInvitationOpen(true)} />
+              ) : (
+                <Layout>
+                  <MainContent />
+                </Layout>
+              )}
+            </AnimatePresence>
+          } />
+          <Route path="/generate" element={<GenerateInvitation />} />
+        </Routes>
+      </HelmetProvider>
+    </LanguageProvider>
   );
 }
 

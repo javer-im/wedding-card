@@ -16,6 +16,7 @@ import {
 import { useEffect, useState } from 'react';
 import { formatEventDate } from '@/lib/formatEventDate';
 import { supabase } from '@/lib/supabase';
+import { SHOW_WISHES_GUESTBOOK } from '@/config/config';
 
 export default function Wishes() {
     const [showConfetti, setShowConfetti] = useState(false);
@@ -26,38 +27,19 @@ export default function Wishes() {
     const [name, setName] = useState('');
 
     const options = [
-        { value: 'ATTENDING', label: 'Ya, saya akan hadir' },
-        { value: 'NOT_ATTENDING', label: 'Tidak, saya tidak bisa hadir' },
-        { value: 'MAYBE', label: 'Mungkin, saya akan konfirmasi nanti' }
+        { value: 'attending', label: 'Yes, I will be there' },
+        { value: 'not-attending', label: 'Sorry, I cannot attend' },
+        { value: 'maybe', label: 'I will confirm later' }
     ];
-    // Example wishes - replace with your actual data
-    const [wishes, setWishes] = useState([
-        {
-            id: 1,
-            name: "John Doe",
-            message: "Wishing you both a lifetime of love, laughter, and happiness! 🎉",
-            timestamp: "2024-12-24T23:20:00Z",
-            attending: "attending"
-        },
-        {
-            id: 2,
-            name: "Natalie",
-            message: "Wishing you both a lifetime of love, laughter, and happiness! 🎉",
-            timestamp: "2024-12-24T23:20:00Z",
-            attending: "attending"
-        },
-        {
-            id: 3,
-            name: "Abdur Rofi",
-            message: "Congratulations on your special day! May Allah bless your union! 🤲",
-            timestamp: "2024-12-25T23:08:09Z",
-            attending: "maybe"
-        }
-    ]);
+    const [wishes, setWishes] = useState([]);
 
     useEffect(() => {
-        // Ambil wishes dari Supabase saat komponen mount
+        if (!SHOW_WISHES_GUESTBOOK) return;
+
+        // Fetch guest wishes from Supabase when the component mounts.
         const fetchWishes = async () => {
+            if (!supabase) return;
+
             const { data, error } = await supabase
                 .from('wishes')
                 .select('*')
@@ -74,7 +56,13 @@ export default function Wishes() {
         if (!newWish.trim() || !name.trim() || !attendance) return;
 
         setIsSubmitting(true);
-        // Simpan ke Supabase
+        if (!supabase) {
+            alert('The guestbook is not configured yet, so your message cannot be saved.');
+            setIsSubmitting(false);
+            return;
+        }
+
+        // Save the message to Supabase.
         const { data, error } = await supabase.from('wishes').insert([
             {
                 name,
@@ -84,7 +72,7 @@ export default function Wishes() {
             },
         ]).select();
         if (error) {
-            alert('Gagal mengirim ucapan.');
+            alert('Your message could not be sent. Please try again.');
             setIsSubmitting(false);
             return;
         }
@@ -111,6 +99,8 @@ export default function Wishes() {
         }
     };
     return (<>
+        {/* Guest wishes and the submission form are temporarily disabled. */}
+        {SHOW_WISHES_GUESTBOOK && (
         <section id="wishes" className="relative min-h-screen overflow-hidden">
             {showConfetti && <Confetti recycle={false} numberOfPieces={200} />}
             <div className="container relative z-10 px-4 py-20 mx-auto">
@@ -127,7 +117,7 @@ export default function Wishes() {
                         transition={{ delay: 0.2 }}
                         className="inline-block font-medium text-rose-500"
                     >
-                        Kirimkan Doa dan Harapan Terbaik Anda
+                        Share Your Good Wishes
                     </motion.span>
 
                     <motion.h2
@@ -136,7 +126,7 @@ export default function Wishes() {
                         transition={{ delay: 0.3 }}
                         className="font-serif text-4xl text-gray-800 md:text-5xl"
                     >
-                        Pesan dan Doa
+                        Wishes & Prayers
                     </motion.h2>
 
                     {/* Decorative Divider */}
@@ -155,9 +145,7 @@ export default function Wishes() {
                 {/* Wishes List */}
                 <div className="max-w-2xl mx-auto space-y-6">
                     <AnimatePresence>
-                        <Marquee speed={20}
-                            gradient={false}
-                            className="[--duration:20s] py-2">
+                        <Marquee className="[--duration:20s] py-2">
                             {wishes.map((wish, index) => (
                                 <motion.div
                                     key={wish.id}
@@ -231,11 +219,11 @@ export default function Wishes() {
                                 <div className="space-y-2">
                                     <div className="flex items-center mb-1 space-x-2 text-sm text-gray-500">
                                         <User className="w-4 h-4" />
-                                        <span>Nama Kamu</span>
+                                        <span>Your Name</span>
                                     </div>
                                     <input
                                         type="text"
-                                        placeholder="Masukan nama kamu..."
+                                        placeholder="Enter your name..."
                                         className="w-full px-4 py-2.5 rounded-xl bg-white/50 border border-rose-100 focus:border-rose-300 focus:ring focus:ring-rose-200 focus:ring-opacity-50 transition-all duration-200 text-gray-700 placeholder-gray-400"
                                         required
                                         value={name}
@@ -250,7 +238,7 @@ export default function Wishes() {
                                 >
                                     <div className="flex items-center mb-1 space-x-2 text-sm text-gray-500">
                                         <Calendar className="w-4 h-4" />
-                                        <span>Apakah kamu hadir?</span>
+                                        <span>Will you be joining us?</span>
                                     </div>
 
                                     {/* Custom Select Button */}
@@ -262,7 +250,7 @@ export default function Wishes() {
                                         <span className={attendance ? 'text-gray-700' : 'text-gray-400'}>
                                             {attendance ?
                                                 options.find(opt => opt.value === attendance)?.label
-                                                : 'Pilih kehadiran...'}
+                                                : 'Select your RSVP...'}
                                         </span>
                                         <ChevronDown
                                             className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${isOpen ? 'transform rotate-180' : ''
@@ -305,10 +293,10 @@ export default function Wishes() {
                                 <div className="space-y-2">
                                     <div className="flex items-center mb-1 space-x-2 text-sm text-gray-500">
                                         <MessageCircle className="w-4 h-4" />
-                                        <span>Harapan kamu</span>
+                                        <span>Your Message</span>
                                     </div>
                                     <textarea
-                                        placeholder="Kirimkan harapan dan doa untuk kedua mempelai..."
+                                        placeholder="Share a message or prayer for the couple..."
                                         className="w-full h-32 p-4 transition-all duration-200 border resize-none rounded-xl bg-white/50 border-rose-100 focus:border-rose-300 focus:ring focus:ring-rose-200 focus:ring-opacity-50"
                                         required
                                         value={newWish}
@@ -319,7 +307,7 @@ export default function Wishes() {
                             <div className="flex items-center justify-between mt-4">
                                 <div className="flex items-center space-x-2 text-gray-500">
                                     <Smile className="w-5 h-5" />
-                                    <span className="text-sm">Berikan Doa Anda</span>
+                                    <span className="text-sm">Leave a kind note</span>
                                 </div>
                                 <motion.button
                                     whileHover={{ scale: 1.02 }}
@@ -330,7 +318,7 @@ export default function Wishes() {
                                             : 'bg-rose-500 hover:bg-rose-600'}`}
                                 >
                                     <Send className="w-4 h-4" />
-                                    <span>{isSubmitting ? 'Sedang Mengirim...' : 'Kirimkan Doa'}</span>
+                                    <span>{isSubmitting ? 'Sending...' : 'Send Your Wishes'}</span>
                                 </motion.button>
                             </div>
                         </div>
@@ -338,5 +326,6 @@ export default function Wishes() {
                 </motion.div>
             </div>
         </section>
+        )}
     </>)
 }

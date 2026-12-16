@@ -3,6 +3,7 @@ import Events from '@/pages/Events'
 import Location from '@/pages/Location';
 import Wishes from '@/pages/Wishes';
 import Gifts from '@/pages/Gifts';
+import { SHOW_GIFTS_SECTION } from '@/config/config';
 
 // Main Invitation Content
 export default function MainContent() {
@@ -11,7 +12,7 @@ export default function MainContent() {
             <Hero />
             <Events />
             <Location />
-            <Gifts />
+            {SHOW_GIFTS_SECTION && <Gifts />}
             <Wishes />
         </>
     )

@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Music, PauseCircle, PlayCircle } from 'lucide-react';
 import config from '@/config/config';
 import BottomBar from '@/components/BottomBar';
+import { useLanguage } from '@/components/LanguageContext';
 
 const Layout = ({ children }) => {
+  const { language } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const audioRef = useRef(null);
   const wasPlayingRef = useRef(false);
+  const { scrollYProgress } = useScroll();
+  const scrollProgress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 });
 
   // First useEffect to handle initial setup and auto-play attempt
   useEffect(() => {
@@ -89,7 +93,7 @@ const Layout = ({ children }) => {
     const handlePlay = () => {
       setIsPlaying(true);
       setShowToast(true);
-      setTimeout(() => setShowToast(false), config.audio.toastDuration);
+      setTimeout(() => setShowToast(false), 3000);
     };
 
     const handlePause = () => {
@@ -149,9 +153,14 @@ const Layout = ({ children }) => {
   }, []);
 
   return (
-    <div className="relative min-h-screen w-full bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+    <div className="relative min-h-screen w-full bg-gradient-to-br from-[#f3f0e5] to-[#e9e4d5] flex items-center justify-center">
       <motion.div
-        className="mx-auto w-full max-w-[430px] min-h-screen bg-white relative overflow-hidden border border-gray-200 shadow-lg"
+        aria-hidden="true"
+        className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-gradient-to-r from-rose-600 via-pink-400 to-rose-600"
+        style={{ scaleX: scrollProgress, transformOrigin: language === 'ur' ? 'right' : 'left' }}
+      />
+      <motion.div
+        className="mx-auto w-full max-w-[430px] min-h-screen bg-[#fbf9f2] relative overflow-hidden border border-[#d9d3c3] shadow-lg"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5 }}

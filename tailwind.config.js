@@ -19,12 +19,48 @@ export default {
 				sm: 'calc(var(--radius) - 4px)'
 			},
 			fontFamily: {
+				display: [
+					'Cormorant Garamond',
+					'serif'
+				],
 				serif: [
 					'Playfair Display',
 					'serif'
-				]
+				],
+				arabic: [
+					'Amiri',
+					'serif'
+				],
+				urdu: [
+					'Noto Nastaliq Urdu',
+					'serif'
+				],
 			},
 			colors: {
+				rose: {
+					50: '#f1f3eb',
+					100: '#e2e8d8',
+					200: '#c5d0b1',
+					300: '#a7b98a',
+					400: '#889e66',
+					500: '#687d4d',
+					600: '#52643c',
+					700: '#404e31',
+					800: '#343f2b',
+					900: '#2a3325',
+				},
+				pink: {
+					50: '#f7f1e5',
+					100: '#eee1c5',
+					200: '#dfc99a',
+					300: '#c9aa6a',
+					400: '#b28e4d',
+					500: '#96733b',
+					600: '#795c32',
+					700: '#60492c',
+					800: '#4d3b27',
+					900: '#3e3122',
+				},
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
 				card: {
@@ -54,9 +90,6 @@ export default {
 				destructive: {
 					DEFAULT: 'hsl(var(--destructive))',
 					foreground: 'hsl(var(--destructive-foreground))'
-				},
-				rose: {
-					'50': '#fff1f2'
 				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

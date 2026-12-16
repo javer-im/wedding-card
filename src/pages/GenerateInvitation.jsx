@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { safeBase64 } from '@/lib/base64';
+import { useLanguage } from '@/components/LanguageContext';
 
 export default function GenerateInvitation() {
+    const { isUrdu, t } = useLanguage();
     const [guests, setGuests] = useState([
         { name: '', wa: '' }
     ]);
@@ -34,7 +36,9 @@ export default function GenerateInvitation() {
                 const encoded = safeBase64.encode(name);
                 const invitationUrl = `${baseUrl}?guest=${encoded}`;
                 let message = waDesc ? `${waDesc}\n` : '';
-                message += `Link undangan untuk ${name}: ${invitationUrl}`;
+                message += isUrdu
+                    ? `${name} کے لیے دعوت نامہ: ${invitationUrl}`
+                    : `Your invitation link for ${name}: ${invitationUrl}`;
                 const waLink = wa.trim()
                     ? `https://wa.me/${wa.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(message)}`
                     : null;
@@ -51,9 +55,9 @@ export default function GenerateInvitation() {
     const handleCopy = async (url) => {
         try {
             await navigator.clipboard.writeText(url);
-            alert('Link copied!');
+            alert(t('linkCopied'));
         } catch {
-            alert('Copy failed');
+            alert(t('copyFailed'));
         }
     };
 
@@ -65,19 +69,19 @@ export default function GenerateInvitation() {
 
     return (
         <section className="flex flex-col items-center justify-center min-h-screen px-4 py-12 bg-gray-50">
-            <div className="w-full max-w-2xl p-8 bg-white border shadow-lg rounded-2xl border-rose-100/50">
-                <h2 className="mb-4 text-2xl font-bold text-center text-rose-500">Generate Link Undangan</h2>
+            <div className={`w-full max-w-2xl p-8 bg-white border shadow-lg rounded-2xl border-rose-100/50 ${isUrdu ? 'font-urdu' : ''}`}>
+                <h2 className={`mb-4 text-2xl font-bold text-center text-rose-500 ${isUrdu ? 'font-urdu' : ''}`}>{t('createInvitations')}</h2>
                 <form onSubmit={handleGenerate} className="space-y-4">
                     <div>
-                        <label className="block mb-2 font-medium text-gray-700">Daftar Tamu:</label>
+                        <label className="block mb-2 font-medium text-gray-700">{t('guestList')}</label>
                         <div className="overflow-x-auto">
                             <table className="min-w-full text-sm border">
                                 <thead>
                                     <tr className="bg-gray-100">
                                         <th className="p-2 border">No</th>
-                                        <th className="p-2 border">Nama Tamu</th>
-                                        <th className="p-2 border">No. WhatsApp (opsional)</th>
-                                        <th className="p-2 border">Aksi</th>
+                                        <th className="p-2 border">{t('guestName')}</th>
+                                        <th className="p-2 border">{t('whatsappNumber')}</th>
+                                        <th className="p-2 border">{t('actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -88,7 +92,7 @@ export default function GenerateInvitation() {
                                                 <input
                                                     type="text"
                                                     className="w-full p-1 border rounded focus:ring-rose-200 focus:border-rose-400"
-                                                    placeholder="Nama Tamu"
+                                                    placeholder={t('guestName')}
                                                     value={guest.name}
                                                     onChange={e => handleGuestChange(idx, 'name', e.target.value)}
                                                     required
@@ -98,7 +102,7 @@ export default function GenerateInvitation() {
                                                 <input
                                                     type="text"
                                                     className="w-full p-1 border rounded focus:ring-rose-200 focus:border-rose-400"
-                                                    placeholder="cth: 62812xxxx"
+                                                    placeholder={t('exampleNumber')}
                                                     value={guest.wa}
                                                     onChange={e => handleGuestChange(idx, 'wa', e.target.value)}
                                                 />
@@ -109,7 +113,7 @@ export default function GenerateInvitation() {
                                                         type="button"
                                                         onClick={() => handleRemoveGuest(idx)}
                                                         className="px-2 py-1 text-xs text-gray-600 bg-gray-100 rounded hover:bg-gray-200"
-                                                    >Hapus</button>
+                                                    >{t('remove')}</button>
                                                 )}
                                             </td>
                                         </tr>
@@ -121,37 +125,37 @@ export default function GenerateInvitation() {
                             type="button"
                             onClick={handleAddGuest}
                             className="px-3 py-1 mt-2 text-xs rounded bg-rose-100 hover:bg-rose-200 text-rose-600"
-                        >+ Tambah Tamu</button>
+                        >{t('addGuest')}</button>
                     </div>
                     <div>
-                        <label className="block mb-2 font-medium text-gray-700">Deskripsi Pesan WhatsApp (opsional):</label>
+                        <label className="block mb-2 font-medium text-gray-700">{t('whatsappMessage')}</label>
                         <textarea
                             className="w-full h-20 p-3 border border-gray-200 rounded-lg focus:ring-rose-200 focus:border-rose-400"
                             value={waDesc}
                             onChange={e => setWaDesc(e.target.value)}
-                            placeholder="Contoh: Dengan hormat, kami mengundang Bapak/Ibu untuk hadir di acara pernikahan kami."
+                            placeholder={t('exampleMessage')}
                         />
                     </div>
                     <button
                         type="submit"
                         className="w-full py-2 font-semibold text-white transition rounded-lg bg-rose-500 hover:bg-rose-600"
                     >
-                        Generate Link
+                        {t('generateLink')}
                     </button>
                 </form>
                 {links.length > 0 && (
                     <div className="mt-8">
-                        <h3 className="mb-2 text-lg font-semibold">Hasil Link Undangan:</h3>
+                        <h3 className="mb-2 text-lg font-semibold">{t('invitationLinks')}</h3>
                         <ul className="space-y-3">
                             {links.map(({ name, wa, url, waLink }, idx) => (
                                 <li key={idx} className="flex flex-col gap-2 px-3 py-2 border rounded-lg bg-gray-50">
                                     <div className="flex items-center gap-2">
                                         <span className="flex-1 text-gray-700 truncate">{name}{wa && ` (${wa})`}</span>
-                                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm underline text-rose-500">Lihat</a>
+                                        <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm underline text-rose-500">{t('preview')}</a>
                                         <button
                                             onClick={() => handleCopy(url)}
                                             className="px-2 py-1 text-xs rounded bg-rose-100 hover:bg-rose-200 text-rose-600"
-                                        >Copy</button>
+                                        >{t('copy')}</button>
                                     </div>
                                     {waLink && (
                                         <a
@@ -159,7 +163,7 @@ export default function GenerateInvitation() {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="inline-block px-2 py-1 text-xs font-semibold text-green-700 bg-green-100 rounded hover:bg-green-200 w-fit"
-                                        >Kirim via WhatsApp</a>
+                                        >{t('sendViaWhatsApp')}</a>
                                     )}
                                 </li>
                             ))}
