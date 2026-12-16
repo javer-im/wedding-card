@@ -78,7 +78,7 @@ function App() {
           <meta name="theme-color" content="#687d4d" />
         </Helmet>
         <Routes>
-          <Route path="/wedding-card" element={
+          <Route path="/" element={
             <AnimatePresence mode='wait'>
               {!isInvitationOpen ? (
                 <LandingPage onOpenInvitation={() => setIsInvitationOpen(true)} />
