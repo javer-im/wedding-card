@@ -71,7 +71,7 @@ const LandingPage = ({ onOpenInvitation }) => {
             {/* <p className="text-[0.65rem] font-medium uppercase tracking-[0.24em] text-gray-500 sm:text-xs">
               {t('faithTagline')}
             </p> */}
-            <div className="space-y-0 text-center ">
+            <div className="space-y-1 text-center ">
             <p className="text-[0.65rem] m-0 p-0 font-medium uppercase tracking-[0.24em] text-gray-500 sm:text-xs">
               {t('invitation').line1}
             </p>

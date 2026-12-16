@@ -136,9 +136,20 @@ export default function Hero() {
                     <p lang="ar" dir="rtl" className="pb-2 font-arabic text-3xl leading-[1.8] text-rose-700">
                         بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
                     </p>
-                    <p className="text-xs leading-relaxed text-gray-500 sm:text-sm">
+                    {/* <p className="text-xs leading-relaxed text-gray-500 sm:text-sm">
                         {t('bismillahTranslation')}
-                    </p>
+                    </p> */}
+                    <div className="space-y-1 text-center ">
+            <p className="text-[0.65rem] m-0 p-0 font-medium uppercase tracking-[0.24em] text-gray-500 sm:text-xs">
+              {t('invitation').line1}
+            </p>
+            <p className="text-[0.65rem] m-0 p-0 font-bold uppercase tracking-[0.24em] text-gray-700 sm:text-xs">
+              {t('invitation').line2}
+            </p>
+            <p className="text-[0.65rem] m-0 p-0 font-medium uppercase tracking-[0.24em] text-gray-500 sm:text-xs">
+              {t('invitation').line3}
+            </p>
+            </div>
                 </div>
 
                 <div className="space-y-5">

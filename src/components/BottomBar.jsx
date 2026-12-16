@@ -1,12 +1,14 @@
 // src/components/bottom-bar/BottomBar.jsx
 import React from 'react';
+import PropTypes from 'prop-types';
 import { motion } from 'framer-motion';
 import {
   Home,
   CalendarHeart,
   MapPin,
   Gift,
-  MessageCircleHeart
+  MessageCircleHeart,
+  Smartphone
 } from 'lucide-react';
 import { cn } from "@/lib/utils";
 import { SHOW_GIFTS_SECTION, SHOW_WISHES_GUESTBOOK } from '@/config/config';
@@ -40,7 +42,7 @@ const visibleMenuItems = menuItems.filter((item) =>
  *
  * @returns {JSX.Element} A JSX element containing the animated bottom navigation bar.
  */
-const BottomBar = () => {
+const BottomBar = ({ isShortcutAdded, onOpenInstallPrompt }) => {
   const [active, setActive] = React.useState('home');
   const { isUrdu, t } = useLanguage();
 
@@ -117,10 +119,34 @@ const BottomBar = () => {
               </span>
             </motion.a>
           ))}
+          {!isShortcutAdded && (
+            <motion.button
+              key="save-shortcut"
+              type="button"
+              onClick={onOpenInstallPrompt}
+              aria-label={t('saveShortcut')}
+              className="relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl px-1 py-2 text-gray-600 transition-colors duration-300 hover:text-primary"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Smartphone className="relative z-10 mb-0.5 h-[18px] w-[18px] sm:mb-1 sm:h-5 sm:w-5" />
+              <span className={cn(
+                "relative z-10 line-clamp-1 text-[10px] font-medium sm:text-xs",
+                isUrdu && "font-urdu text-xs"
+              )}>
+                {t('saveShortcut')}
+              </span>
+            </motion.button>
+          )}
         </nav>
       </div>
     </motion.div>
   );
+};
+
+BottomBar.propTypes = {
+  isShortcutAdded: PropTypes.bool.isRequired,
+  onOpenInstallPrompt: PropTypes.func.isRequired,
 };
 
 export default BottomBar;

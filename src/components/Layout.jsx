@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
+import PropTypes from 'prop-types';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Music, PauseCircle, PlayCircle } from 'lucide-react';
 import config from '@/config/config';
 import BottomBar from '@/components/BottomBar';
 import { useLanguage } from '@/components/LanguageContext';
 
-const Layout = ({ children }) => {
+const Layout = ({ children, isShortcutAdded, onOpenInstallPrompt }) => {
   const { language } = useLanguage();
   const [isPlaying, setIsPlaying] = useState(false);
   const [showToast, setShowToast] = useState(false);
@@ -187,7 +188,10 @@ const Layout = ({ children }) => {
         <main className="relative h-full w-full pb-[100px]">
           {children}
         </main>
-        <BottomBar />
+        <BottomBar
+          isShortcutAdded={isShortcutAdded}
+          onOpenInstallPrompt={onOpenInstallPrompt}
+        />
         {/* Music Info Toast */}
         <AnimatePresence>
           {showToast && (
@@ -210,6 +214,12 @@ const Layout = ({ children }) => {
       </motion.div>
     </div>
   );
+};
+
+Layout.propTypes = {
+  children: PropTypes.node.isRequired,
+  isShortcutAdded: PropTypes.bool.isRequired,
+  onOpenInstallPrompt: PropTypes.func.isRequired,
 };
 
 export default Layout;
